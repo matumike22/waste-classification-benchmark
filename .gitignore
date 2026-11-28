@@ -1,0 +1,22 @@
+# Datasets
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Trained models
+*.pth
+*.pt
+*.pkl
+*.joblib
+
+# Operating system
+.DS_Store
+
+# Environment variables
+.env
