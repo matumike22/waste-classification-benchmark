@@ -1,0 +1,50 @@
+Vocabulary created with 50 visual words.
+no of Images in training set: 1764
+no of Images in validation set: 378
+
+RBF SVM | Colour weight=2.0 | C=10
+              precision    recall  f1-score   support
+
+   cardboard     0.9091    0.8333    0.8696        60
+       glass     0.7101    0.6533    0.6806        75
+       metal     0.7321    0.6721    0.7009        61
+       paper     0.7895    0.8427    0.8152        89
+     plastic     0.6786    0.7917    0.7308        72
+       trash     0.6316    0.5714    0.6000        21
+
+    accuracy                         0.7513       378
+   macro avg     0.7418    0.7274    0.7328       378
+weighted avg     0.7536    0.7513    0.7506       378
+
+
+RBF SVM | Colour weight=2.0 | C=30
+              precision    recall  f1-score   support
+
+   cardboard     0.8929    0.8333    0.8621        60
+       glass     0.6757    0.6667    0.6711        75
+       metal     0.7455    0.6721    0.7069        61
+       paper     0.7835    0.8539    0.8172        89
+     plastic     0.6867    0.7917    0.7355        72
+       trash     0.8462    0.5238    0.6471        21
+
+    accuracy                         0.7540       378
+   macro avg     0.7717    0.7236    0.7400       378
+weighted avg     0.7584    0.7540    0.7525       378
+
+
+RBF SVM | Colour weight=2.0 | C=100
+              precision    recall  f1-score   support
+
+   cardboard     0.9259    0.8333    0.8772        60
+       glass     0.6494    0.6667    0.6579        75
+       metal     0.6897    0.6557    0.6723        61
+       paper     0.8000    0.8989    0.8466        89
+     plastic     0.7403    0.7917    0.7651        72
+       trash     0.8333    0.4762    0.6061        21
+
+    accuracy                         0.7593       378
+   macro avg     0.7731    0.7204    0.7375       378
+weighted avg     0.7628    0.7593    0.7570       378
+
+Total runtime: 139.5 seconds
+Encodeimage square root normalization and Added a color histogram

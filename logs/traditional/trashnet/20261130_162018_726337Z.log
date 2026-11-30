@@ -1,0 +1,21 @@
+Vocabulary created with 50 visual words.
+no of Images in training set: 1764
+no of Images in validation set: 378
+
+RBF SVM | Colour weight=3.0 | C=100
+              precision    recall  f1-score   support
+
+   cardboard     0.9259    0.8333    0.8772        60
+       glass     0.6623    0.6800    0.6711        75
+       metal     0.7069    0.6721    0.6891        61
+       paper     0.8020    0.9101    0.8526        89
+     plastic     0.7600    0.7917    0.7755        72
+       trash     0.7692    0.4762    0.5882        21
+
+    accuracy                         0.7672       378
+   macro avg     0.7711    0.7272    0.7423       378
+weighted avg     0.7688    0.7672    0.7647       378
+
+Total runtime: 140.0 seconds
+Encodeimage square root normalization and Added a color histogram
+Saved model to /Users/matusalamichael/Documents/Academic/COMP64301CognitiveRobotics/course work/Cognitive_robotics_coursework/models/traditional/trashnet.joblib
