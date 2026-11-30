@@ -1,0 +1,15 @@
+Vocabulary created with 50 visual words.
+              precision    recall  f1-score   support
+
+   cardboard       0.37      0.33      0.35        60
+       glass       0.52      0.16      0.24        75
+       metal       0.38      0.43      0.40        61
+       paper       0.41      0.39      0.40        89
+     plastic       0.38      0.64      0.48        72
+       trash       0.23      0.29      0.26        21
+
+    accuracy                           0.38       378
+   macro avg       0.38      0.37      0.36       378
+weighted avg       0.41      0.38      0.37       378
+
+Total runtime: 136.2 seconds
