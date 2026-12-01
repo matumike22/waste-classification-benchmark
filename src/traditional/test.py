@@ -9,6 +9,7 @@ from src.traditional.features import build_features
 
 from scripts.experiment_logging import log_experiment
 
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 TRASHNET_MODEL_PATH = PROJECT_ROOT / "models" / "traditional" / "trashnet.joblib"
 REALWASTE_MODEL_PATH = PROJECT_ROOT / "models" / "traditional" / "realwaste.joblib"
