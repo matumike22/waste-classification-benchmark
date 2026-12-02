@@ -4,18 +4,27 @@ from torchvision import transforms
 from torch import nn
 from sklearn.metrics import classification_report
 import torch
+from pathlib import Path
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 class WasteImageDataset(Dataset):
-    def __init__(self, rows, dataset_dir, class_to_idx):
+    def __init__(self, rows, dataset_dir, class_to_idx, training=False):
         self.rows = rows.reset_index(drop=True)
         self.dataset_dir = dataset_dir
         self.class_to_idx = class_to_idx
-        self.transform = transforms.Compose([
-            transforms.Resize((128, 128)),
-            transforms.ToTensor(),
-        ])
+        steps = [transforms.Resize((128, 128))]
+
+        if training:
+            steps.extend([
+                transforms.RandomHorizontalFlip(p=0.5),
+                transforms.RandomRotation(10),
+                transforms.ColorJitter(brightness=0.1, contrast=0.1),
+            ])
+
+        steps.append(transforms.ToTensor())
+        self.transform = transforms.Compose(steps)
 
     def __len__(self):
         return len(self.rows)
@@ -30,9 +39,20 @@ class WasteImageDataset(Dataset):
         label = self.class_to_idx[row["label"]]
         return image_tensor, label
 
+class ResNetBlock(nn.Module):
+    def __init__(self, channels):
+        super().__init__()
+        self.layers = nn.Sequential(
+            nn.Conv2d(channels, channels, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(channels),
+            nn.ReLU(),
+            nn.Conv2d(channels, channels, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(channels),
+        )
+        self.relu = nn.ReLU()
 
-
-
+    def forward(self, x):
+        return self.relu(x + self.layers(x))
 
 class WasteCNN(nn.Module):
     def __init__(self, num_classes):
@@ -44,24 +64,31 @@ class WasteCNN(nn.Module):
             nn.ReLU(),
             nn.MaxPool2d(2),
 
+            ResNetBlock(16),
+            
             nn.Conv2d(16, 32, kernel_size=3, padding=1, bias=False),
             nn.BatchNorm2d(32),
             nn.ReLU(),
             nn.MaxPool2d(2),
 
-            nn.Conv2d(32, 48, kernel_size=3, padding=1, bias=False),
-            nn.BatchNorm2d(48),
+            ResNetBlock(32),
+
+            nn.Conv2d(32, 64, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(64),
             nn.ReLU(),
             nn.MaxPool2d(2),
 
-            nn.Conv2d(48, 64, kernel_size=3, padding=1, bias=False),
-            nn.BatchNorm2d(64),
+           
+            ResNetBlock(64),
+         
+            nn.Conv2d(64, 128, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(128),
             nn.ReLU(),
             nn.MaxPool2d(2),
         )
 
         self.pool = nn.AdaptiveAvgPool2d((2,2))
-        self.classifier = nn.Linear(64 * 2 * 2, num_classes)
+        self.classifier = nn.Linear(128 * 2 * 2, num_classes)
 
     def forward(self, images):
         features = self.features(images)
@@ -101,30 +128,30 @@ def validate_one_epoch(model, val_loader, criterion):
     return total_loss / total_weight, correct / total_images, targets, predictions
 
 
-def print_training_summary(history, class_names):
-    reports = [
-        classification_report(
-            targets,
-            predictions,
-            labels=list(range(len(class_names))),
-            target_names=class_names,
-            output_dict=True,
-            zero_division=0,
-        )
-        for targets, predictions in history
-    ]
+def print_training_summary(history, class_names, best_epoch):
 
-    print(f"\nValidation classification report | Mean over {len(reports)} epochs")
-    print(f"{'Class':<16} {'Precision':>10} {'Recall':>10} {'F1':>10} {'Support':>8}")
+    targets, predictions = history[best_epoch - 1]
+    print(f"\nBest checkpoint validation report | Epoch {best_epoch} |Data Augmentation: True")
+    print(classification_report(
+        targets,
+        predictions,
+        labels=list(range(len(class_names))),
+        target_names=class_names,
+        digits=4,
+        zero_division=0,
+    ))
 
-    for name in [*class_names, "macro avg", "weighted avg"]:
-        precision = sum(r[name]["precision"] for r in reports) / len(reports)
-        recall = sum(r[name]["recall"] for r in reports) / len(reports)
-        f1 = sum(r[name]["f1-score"] for r in reports) / len(reports)
-        support = int(reports[0][name]["support"])
 
-        print(f"{name:<16} {precision:>10.4f} {recall:>10.4f} "
-              f"{f1:>10.4f} {support:>8}")
+def save_model( path, class_to_idx, best_epoch, best_state, best_macro_f1):
+    checkpoint_path =path
+    checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
 
-    mean_accuracy = sum(r["accuracy"] for r in reports) / len(reports)
-    print(f"\nMean validation accuracy: {mean_accuracy:.2%}")
+    torch.save(
+        {
+            "model_state_dict": best_state,
+            "class_to_idx": class_to_idx,
+            "epoch": best_epoch,
+            "validation_macro_f1": best_macro_f1,
+        },
+        checkpoint_path,
+    )
