@@ -80,14 +80,21 @@ class WasteCNN(nn.Module):
 
            
             ResNetBlock(64),
+
+            nn.Conv2d(64, 96, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(96),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
          
-            nn.Conv2d(64, 128, kernel_size=3, padding=1, bias=False),
+            nn.Conv2d(96, 128, kernel_size=3, padding=1, bias=False),
             nn.BatchNorm2d(128),
             nn.ReLU(),
             nn.MaxPool2d(2),
+
         )
 
         self.pool = nn.AdaptiveAvgPool2d((2,2))
+        self.dropout = nn.Dropout(p=0.5)
         self.classifier = nn.Linear(128 * 2 * 2, num_classes)
 
     def forward(self, images):
@@ -155,3 +162,5 @@ def save_model( path, class_to_idx, best_epoch, best_state, best_macro_f1):
         },
         checkpoint_path,
     )
+
+    print(f"Saved best model checkpoint to {checkpoint_path} | Epoch {best_epoch} | Macro F1 {best_macro_f1:.4f}")

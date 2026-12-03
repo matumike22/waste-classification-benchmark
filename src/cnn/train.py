@@ -66,7 +66,7 @@ def train_trashnet_cnn():
         weight=torch.tensor(class_weights.to_numpy(), dtype=torch.float32)
     )
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,T_max=n_epochs,eta_min=0.00003)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,T_max=n_epochs,eta_min=0.00001)
 
 
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
